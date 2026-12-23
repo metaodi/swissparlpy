@@ -22,6 +22,7 @@ import muzzle
 
 from .base import BaseBackend, BaseResponse
 from .gever_config import DEFAULT_NAMESPACES, INSTANCES
+from .null_dates import DEFAULT_NULL_DATES, NullDates
 from .. import errors
 
 try:
@@ -49,6 +50,7 @@ SPECIAL_FLATTEN_KEYS = ["person_kontakt", "position", "geschaeft"]
 
 DOC_PATTERN = re.compile("eDo(c|k)ument")
 NS_PATTERN = re.compile("^.+:")
+DATE_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 def _clean_name(key: str) -> str:
@@ -139,6 +141,8 @@ class GeverBackend(BaseBackend):
         :mod:`swissparlpy.backends.gever_config`) or a path to a YAML file
     :param maximum_records: number of records to load per request
     :param lang: language of the response
+    :param normalize_null_dates: return None for placeholder dates like
+        9999-12-31, based on the ``null_dates`` of the configured instance
     """
 
     def __init__(
@@ -149,6 +153,7 @@ class GeverBackend(BaseBackend):
         config: Union[dict[str, Any], str, None] = None,
         maximum_records: int = DEFAULT_MAXIMUM_RECORDS,
         lang: str = DEFAULT_LANGUAGE,
+        normalize_null_dates: bool = True,
     ) -> None:
         if not session:
             session = requests.Session()
@@ -159,6 +164,13 @@ class GeverBackend(BaseBackend):
         self.config = self._load_config(config, instance)
         if url:
             self.config["api_base"] = url.rstrip("/")
+
+        # an instance without null_dates uses the default, an empty value
+        # turns the normalisation off
+        null_dates = self.config.get("null_dates", DEFAULT_NULL_DATES)
+        self.null_dates = (
+            NullDates(null_dates) if normalize_null_dates and null_dates else None
+        )
 
         # table names are lowercase, no matter what the config says
         self.indexes: dict[str, dict[str, Any]] = {
@@ -558,6 +570,7 @@ class GeverBackend(BaseBackend):
             files_base=self._get_files_base(table),
             xmlparser=self.xmlparser,
             limit=limit,
+            null_dates=self.null_dates,
         )
 
     def get_glimpse(self, table: str, rows: int = 5) -> "GeverResponse":
@@ -586,6 +599,7 @@ class GeverResponse(BaseResponse):
         files_base: str = "",
         xmlparser: Optional[GeverXmlParser] = None,
         limit: Optional[int] = None,
+        null_dates: Optional[NullDates] = None,
     ) -> None:
         self.session = session
         self.url = url
@@ -596,6 +610,7 @@ class GeverResponse(BaseResponse):
         self.containers = containers or {}
         self.has_schema = has_schema
         self.limit = limit
+        self.null_dates = null_dates
         self.files_base = files_base
         self.xmlparser = xmlparser or GeverXmlParser()
 
@@ -878,9 +893,15 @@ class GeverResponse(BaseResponse):
     def _convert_value(self, value: str) -> Any:
         """Convert a string to a datetime or bool, if possible"""
         try:
-            return datetime.fromisoformat(value)
+            date_value = datetime.fromisoformat(value)
         except ValueError:
             pass
+        else:
+            # a string of 8 digits is a valid ISO date as well, but might be
+            # an ID, so it must not get lost
+            if self.null_dates and DATE_PATTERN.match(value):
+                return self.null_dates.normalize(date_value)
+            return date_value
 
         if value.lower() == "true":
             return True

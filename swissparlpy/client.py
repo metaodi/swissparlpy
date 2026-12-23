@@ -35,16 +35,37 @@ class SwissParlClient(object):
         self,
         session: Optional[requests.Session] = None,
         backend: Optional[Union[BaseBackend, BackendName]] = None,
+        normalize_null_dates: Optional[bool] = None,
     ) -> None:
+        """Client to query a backend
+
+        :param session: requests session to use for all requests
+        :param backend: name of a backend or a backend object
+        :param normalize_null_dates: return None for placeholder dates like
+            1753-01-01 or 9999-12-31 (default: True). A backend object has its
+            own setting, so it can't be combined with this parameter.
+        """
+        if isinstance(backend, BaseBackend) and normalize_null_dates is not None:
+            raise errors.SwissParlError(
+                "normalize_null_dates can't be combined with a backend object, "
+                "pass it to the constructor of the backend instead."
+            )
+        normalize = normalize_null_dates is not False
+
         if isinstance(backend, BaseBackend):
             self.backend = backend
         elif backend == "openparldata":
+            # this API returns a real null for a missing date
             self.backend = OpenParlDataBackend(session)
         elif backend in GEVER_INSTANCES:
-            self.backend = GeverBackend(session, instance=GEVER_INSTANCES[str(backend)])
+            self.backend = GeverBackend(
+                session,
+                instance=GEVER_INSTANCES[str(backend)],
+                normalize_null_dates=normalize,
+            )
         else:
             # Default to OData backend for backward compatibility
-            self.backend = ODataBackend(session)
+            self.backend = ODataBackend(session, normalize_null_dates=normalize)
 
     def get_tables(self) -> list[str]:
         return self.backend.get_tables()

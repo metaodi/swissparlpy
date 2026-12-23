@@ -3,6 +3,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project follows [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+### Added
+- `normalize_null_dates=False` (for `get_data()`, `get_glimpse()`, `SwissParlClient`, `ODataBackend` and `GeverBackend`) returns placeholder dates as they are (Issue #64)
+- Gever backend: `null_dates` in the config of an instance defines which dates are placeholders (Issue #64)
+
+### Changed
+- **BC-Break**: OData and Gever backend: placeholder dates are returned as `None` instead of a `datetime`, i.e. every date up to `1753-01-01` or from `2900-01-01` on. This affects e.g. `DateLeaving` of `MemberCouncil`, where pyodata replaces the `null` of the API with `1753-01-01`, or `dauer_end` of `behoerdenmandat`, where the API returns `9999-12-31` (Issue #64)
 
 ## [3.0.0] - 2026-12-23
 ### Changed
