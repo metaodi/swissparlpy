@@ -4,6 +4,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-23
+### Changed
+- **BC-Break**: Python 3.11 is now required (Python 3.10 reached its end of life)
+- **BC-Break**: the `visualization` extra requires pillow 13.0.0 or newer, older versions have known vulnerabilities
+- Development: black 26 is used to format the code
+
 ## [2.2.0] - 2026-12-23
 ### Added
 - OData backend: `escape_odata_string()` escapes a value for a filter that is passed as a string, where an apostrophe otherwise ends the string literal early and the API answers with an HTTP 400, e.g. `Title eq 'délit d'initié'` (Issue #59)
@@ -121,7 +127,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `Fixed` for any bug fixes.
 - `Security` to invite users to upgrade in case of vulnerabilities.
 
-[Unreleased]: https://github.com/metaodi/swissparlpy/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/metaodi/swissparlpy/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/metaodi/swissparlpy/compare/v2.2.0...v3.0.0
 [2.2.0]: https://github.com/metaodi/swissparlpy/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/metaodi/swissparlpy/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/metaodi/swissparlpy/compare/v1.0.0...v2.0.0

@@ -617,7 +617,7 @@ The API returns everything as a string, the backend converts the values of a rec
 * `'true'` and `'false'` become a `bool`
 * elements marked as `nil` become `None`
 
-The conversion is based on the value, not on the type of the schema, which has one pitfall: a string of 8 digits (e.g. an ID like `'20240110'`) is a valid ISO date and is converted to a `datetime` on Python 3.11 and newer, but stays a string on older versions. If you rely on such a field, convert it yourself.
+The conversion is based on the value, not on the type of the schema, which has one pitfall: a string of 8 digits (e.g. an ID like `'20240110'`) is a valid ISO date and is converted to a `datetime`. If you rely on such a field, convert it yourself.
 
 ### Download documents
 
