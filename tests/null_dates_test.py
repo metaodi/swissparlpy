@@ -155,6 +155,19 @@ class TestODataNullDates:
         assert data[0]["NumberOfChildren"] == 0
         assert data[0]["Mandates"] == ""
 
+    @responses.activate
+    @pytest.mark.parametrize(
+        "normalize, expected", [(True, None), (False, PLACEHOLDER_MIN)]
+    )
+    def test_retain_null_false(self, metadata, normalize, expected):
+        add_member_council(metadata)
+        backend = ODataBackend(retain_null=False, normalize_null_dates=normalize)
+        data = spp.SwissParlClient(backend=backend).get_data("MemberCouncil")
+
+        assert data[0]["DateLeaving"] == expected
+        assert data[0]["MilitaryRank"] == 0
+        assert data[0]["AdditionalMandate"] == ""
+
 
 class TestGeverNullDates:
     @responses.activate

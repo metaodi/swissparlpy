@@ -264,6 +264,28 @@ print(business.count)
 
 ---
 
+## OData Backend: Missing Values
+
+A `null` of the API is returned as `None`. To use a default value instead, replace it in your code:
+
+```python
+import swissparlpy as spp
+members = spp.get_data('MemberCouncil', Language='DE')
+mandates = members[0]['Mandates'] or ''  # single value
+df = members.to_dataframe().fillna({'Mandates': '', 'AdditionalMandate': ''})  # columns of a DataFrame
+```
+
+Up to version 3.0.0, a `null` was replaced with a default value of its type (e.g. `''`, `0` or `False`). Use `retain_null=False` to get this behavior back:
+
+```python
+from swissparlpy import ODataBackend, SwissParlClient
+client = SwissParlClient(backend=ODataBackend(retain_null=False))
+```
+
+Missing dates are still returned as `None`. To get `1753-01-01` as in those versions, use `ODataBackend(retain_null=False, normalize_null_dates=False)`.
+
+---
+
 ## OData Backend: Advanced Filter
 
 **Text query**

@@ -4,6 +4,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 ### Added
+- OData backend: `ODataBackend(retain_null=False)` replaces a `null` of the API with a default value of its type, as in previous versions (Issue #64)
 - `normalize_null_dates=False` (for `get_data()`, `get_glimpse()`, `SwissParlClient`, `ODataBackend` and `GeverBackend`) returns placeholder dates as they are (Issue #64)
 - Gever backend: `null_dates` in the config of an instance defines which dates are placeholders (Issue #64)
 
