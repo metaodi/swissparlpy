@@ -3,6 +3,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project follows [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+
+## [2.2.0] - 2026-12-23
 ### Added
 - OData backend: `escape_odata_string()` escapes a value for a filter that is passed as a string, where an apostrophe otherwise ends the string literal early and the API answers with an HTTP 400, e.g. `Title eq 'délit d'initié'` (Issue #59)
 
@@ -119,7 +121,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `Fixed` for any bug fixes.
 - `Security` to invite users to upgrade in case of vulnerabilities.
 
-[Unreleased]: https://github.com/metaodi/swissparlpy/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/metaodi/swissparlpy/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/metaodi/swissparlpy/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/metaodi/swissparlpy/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/metaodi/swissparlpy/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/metaodi/swissparlpy/compare/v0.3.0...v1.0.0
