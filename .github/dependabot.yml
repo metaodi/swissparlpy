@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    # only update uv.lock, don't raise the minimum versions in pyproject.toml
+    versioning-strategy: "lockfile-only"
+    groups:
+      python:
+        patterns: ["*"]
+
+  - package-ecosystem: "bundler"
+    directory: "/website"
+    schedule:
+      interval: "monthly"
+    groups:
+      website:
+        patterns: ["*"]
