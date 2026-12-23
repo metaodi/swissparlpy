@@ -5,7 +5,9 @@ import warnings
 import requests
 import pyodata
 from pprint import pformat
+from pyodata.v2.model import Config
 from .base import BaseBackend, BaseResponse
+from .null_dates import DEFAULT_NULL_DATES, NullDates
 from .. import errors
 from typing import Optional, Union, Callable, Any
 
@@ -29,15 +31,34 @@ def escape_odata_string(value: str) -> str:
 
 
 class ODataBackend(BaseBackend):
-    """Backend implementation for OData API"""
+    """Backend implementation for OData API
+
+    :param session: requests session to use for all requests
+    :param url: URL of the OData service
+    :param normalize_null_dates: return None for placeholder dates. The service
+        returns a null for most missing dates, but some open-ended dates are
+        a date in the year 9999.
+    :param retain_null: return None for a null of the API. If False, pyodata
+        replaces it with a default value of the type, e.g. 0, an empty string
+        or 1753-01-01 (which is a placeholder date, see normalize_null_dates).
+    """
 
     def __init__(
-        self, session: Optional[requests.Session] = None, url: str = SERVICE_URL
+        self,
+        session: Optional[requests.Session] = None,
+        url: str = SERVICE_URL,
+        normalize_null_dates: bool = True,
+        retain_null: bool = True,
     ) -> None:
         if not session:
             session = requests.Session()
         self.url = url
-        self.client = pyodata.Client(url, session)
+        self.null_dates = (
+            NullDates(DEFAULT_NULL_DATES) if normalize_null_dates else None
+        )
+        self.client = pyodata.Client(
+            url, session, config=Config(retain_null=retain_null)
+        )
         self.cache: dict[str, list[str]] = {}
         self._load_overview()
 
@@ -67,6 +88,7 @@ class ODataBackend(BaseBackend):
             entities.top(rows).count(inline=True),  # type: ignore
             table,
             self.get_variables(table),
+            self.null_dates,
         )
 
     def get_data(
@@ -84,6 +106,7 @@ class ODataBackend(BaseBackend):
             entities.count(inline=True),  # type: ignore
             table,
             self.get_variables(table),
+            self.null_dates,
         )
 
     def _get_entities(self, table: str) -> object:
@@ -94,8 +117,13 @@ class ODataResponse(BaseResponse):
     """Response wrapper for OData queries"""
 
     def __init__(
-        self, entity_request: object, table: str, variables: list[str]
+        self,
+        entity_request: object,
+        table: str,
+        variables: list[str],
+        null_dates: Optional[NullDates] = None,
     ) -> None:
+        self.null_dates = null_dates
         self._table = table
         self._variables = variables
         self.data: list["ODataProxy"] = []
@@ -186,7 +214,7 @@ class ODataResponse(BaseResponse):
 
     def _setup_proxies(self, entities: object) -> None:
         for e in entities:  # type: ignore
-            self.data.append(ODataProxy(e))
+            self.data.append(ODataProxy(e, self.null_dates))
 
     def __len__(self) -> int:
         return self.count
@@ -236,8 +264,12 @@ class ODataResponse(BaseResponse):
 class ODataProxy(object):
     """Proxy for OData entity objects"""
 
-    def __init__(self, proxy: object) -> None:
+    def __init__(self, proxy: object, null_dates: Optional[NullDates] = None) -> None:
         self.proxy = proxy
+        self.null_dates = null_dates
 
     def __call__(self, attribute: str) -> object:
-        return getattr(self.proxy, attribute)
+        value: object = getattr(self.proxy, attribute)
+        if self.null_dates:
+            return self.null_dates.normalize(value)
+        return value

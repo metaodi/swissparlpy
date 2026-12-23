@@ -17,11 +17,13 @@ This module provides easy access to the data of the [OData webservice](https://w
     * [Get tables and their variables](#get-tables-and-their-variables)
     * [Get data of a table](#get-data-of-a-table)
     * [Get data from a specific backend](#get-data-from-a-specific-backend)
+    * [Missing dates](#missing-dates)
     * [Use together with `pandas`](#use-together-with-pandas)
     * [Large queries](#large-queries)
  * [OData backend specific options](#odata-backend-specific-options)
     * [Substrings](#substrings)
     * [Date ranges](date-ranges)
+    * [Missing values](#missing-values)
     * [Advanced filter](#advanced-filter)
     * [Visualize voting results](#visualize-voting-results)
     * [API documentation](#documentation)
@@ -175,6 +177,22 @@ person_vars_opd = opd_client.get_variables("persons")
 person_vars_odata = odata_client.get_variables("Person")
 ```
 
+### Missing dates
+
+A missing date is returned as `None` by all backends. Some sources use an extreme date as a placeholder instead (e.g. `9999-12-31` for a mandate that has not ended), so with the OData and the Gever backend every date up to `1753-01-01` or from `2900-01-01` on is replaced by `None`.
+
+Use `normalize_null_dates=False` to get the original values:
+
+```python
+>>> import swissparlpy as spp
+>>> data = spp.get_data('behoerdenmandat', backend='gever_city_zurich', normalize_null_dates=False)
+>>> client = spp.SwissParlClient(backend='gever_city_zurich', normalize_null_dates=False)
+```
+
+If you create the backend yourself, pass the parameter to its constructor, e.g. `ODataBackend(normalize_null_dates=False)`.
+
+**Note:** Only the returned values are replaced, a filter is still evaluated by the API on the original values.
+
 ### Use together with `pandas`
 
 To create a pandas DataFrame from `get_data` simply pass the return value to the constructor:
@@ -296,6 +314,26 @@ To query for date ranges you can use the operators...
 >>> business.count
 22
 ```
+
+### Missing values
+
+A `null` of the API is returned as `None`. To use a default value instead, replace it in your code:
+
+```python
+>>> import swissparlpy as spp
+>>> members = spp.get_data('MemberCouncil', Language='DE')
+>>> mandates = members[0]['Mandates'] or ''  # single value
+>>> df = members.to_dataframe().fillna({'Mandates': '', 'AdditionalMandate': ''})  # columns of a DataFrame
+```
+
+Up to version 3.0.0, a `null` was replaced with a default value of its type (e.g. `''`, `0` or `False`). Use `retain_null=False` to get this behavior back:
+
+```python
+>>> from swissparlpy import ODataBackend, SwissParlClient
+>>> client = SwissParlClient(backend=ODataBackend(retain_null=False))
+```
+
+Missing dates are still returned as `None`. To get `1753-01-01` as in those versions, use `ODataBackend(retain_null=False, normalize_null_dates=False)`.
 
 ### Advanced filter
 **Text query**
@@ -616,6 +654,7 @@ The API returns everything as a string, the backend converts the values of a rec
 * values that look like an ISO date/time become a `datetime`, e.g. `'2019-05-06T00:00:00'`
 * `'true'` and `'false'` become a `bool`
 * elements marked as `nil` become `None`
+* placeholder dates like `'9999-12-31T23:59:59'` become `None`, see [Missing dates](#missing-dates)
 
 The conversion is based on the value, not on the type of the schema, which has one pitfall: a string of 8 digits (e.g. an ID like `'20240110'`) is a valid ISO date and is converted to a `datetime`. If you rely on such a field, convert it yourself.
 
@@ -665,6 +704,8 @@ Other Gever instances can be used by passing a `config`, either as dict or as pa
 ... }
 >>> backend = GeverBackend(instance='my_instance', config=config)
 ```
+
+Dates that the instance uses as placeholder for a missing date can be configured with `null_dates`, e.g. `'null_dates': {'min': '1753-01-01', 'max': '2900-01-01'}` (this is the default). Use `None` to turn the replacement off.
 
 ## Similar libraries for other languages
 

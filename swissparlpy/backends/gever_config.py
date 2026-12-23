@@ -5,9 +5,14 @@ instances of the canton and the city of Zurich. It is the swissparlpy
 counterpart of the ``config.yml`` of goifer (https://github.com/metaodi/goifer).
 
 Table (index) names are lowercase, the paths of the API are kept as-is.
+
+``null_dates`` are the dates an instance uses as placeholder for "no date": a
+date at or before ``min``, or at or after ``max`` is returned as ``None``.
 """
 
 from typing import Any
+
+from .null_dates import DEFAULT_NULL_DATES
 
 # Namespaces used by the CMI CDWS API for search and schema responses
 DEFAULT_NAMESPACES = {
@@ -18,6 +23,7 @@ DEFAULT_NAMESPACES = {
 INSTANCES: dict[str, dict[str, Any]] = {
     "canton_zurich": {
         "api_base": "https://parlzhcdws.cmicloud.ch",
+        "null_dates": DEFAULT_NULL_DATES,
         "files_api": {"path": "/cdws/Files"},
         "indexes": {
             "behoerden": {"section": "parlzh2", "path": "/cdws/Index/BEHOERDEN"},
@@ -47,6 +53,7 @@ INSTANCES: dict[str, dict[str, Any]] = {
     },
     "city_zurich": {
         "api_base": "https://www.gemeinderat-zuerich.ch",
+        "null_dates": DEFAULT_NULL_DATES,
         "files_api": {"path": "/api/files"},
         "indexes": {
             "ablaufschritt": {"path": "/api/ablaufschritt"},

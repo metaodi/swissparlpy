@@ -219,6 +219,24 @@ print(co2_business.count)
 
 ---
 
+## Missing dates
+
+A missing date is returned as `None` by all backends. Some sources use an extreme date as a placeholder instead (e.g. `9999-12-31` for a mandate that has not ended), so with the OData and the Gever backend every date up to `1753-01-01` or from `2900-01-01` on is replaced by `None`.
+
+Use `normalize_null_dates=False` to get the original values:
+
+```python
+import swissparlpy as spp
+data = spp.get_data('behoerdenmandat', backend='gever_city_zurich', normalize_null_dates=False)
+client = spp.SwissParlClient(backend='gever_city_zurich', normalize_null_dates=False)
+```
+
+If you create the backend yourself, pass the parameter to its constructor, e.g. `ODataBackend(normalize_null_dates=False)`.
+
+**Note:** Only the returned values are replaced, a filter is still evaluated by the API on the original values.
+
+---
+
 ## OData Backend: Date Ranges
 
 To query for date ranges, suffix the variable name with a comparison operator and pass a `datetime` object:
@@ -243,6 +261,28 @@ business = spp.get_data(
 print(business.count)
 # 22
 ```
+
+---
+
+## OData Backend: Missing Values
+
+A `null` of the API is returned as `None`. To use a default value instead, replace it in your code:
+
+```python
+import swissparlpy as spp
+members = spp.get_data('MemberCouncil', Language='DE')
+mandates = members[0]['Mandates'] or ''  # single value
+df = members.to_dataframe().fillna({'Mandates': '', 'AdditionalMandate': ''})  # columns of a DataFrame
+```
+
+Up to version 3.0.0, a `null` was replaced with a default value of its type (e.g. `''`, `0` or `False`). Use `retain_null=False` to get this behavior back:
+
+```python
+from swissparlpy import ODataBackend, SwissParlClient
+client = SwissParlClient(backend=ODataBackend(retain_null=False))
+```
+
+Missing dates are still returned as `None`. To get `1753-01-01` as in those versions, use `ODataBackend(retain_null=False, normalize_null_dates=False)`.
 
 ---
 
@@ -621,6 +661,8 @@ config = {
 backend = GeverBackend(instance='my_instance', config=config)
 ```
 
+Dates that the instance uses as placeholder for a missing date can be configured with `null_dates`, e.g. `'null_dates': {'min': '1753-01-01', 'max': '2900-01-01'}` (this is the default). Use `None` to turn the replacement off.
+
 See [`gever_backend.py`](https://github.com/metaodi/swissparlpy/blob/main/examples/gever_backend.py) for a full walkthrough of the Gever backend.
 
 ---
@@ -634,10 +676,10 @@ All public module-level functions:
 | `spp.get_tables(backend='odata')` | Return a list of available table names |
 | `spp.get_variables(table, backend='odata')` | Return the variable names of a table |
 | `spp.get_overview(backend='odata')` | Return a dict of all tables and their variables |
-| `spp.get_glimpse(table, rows=5, backend='odata')` | Return the first `rows` records of a table |
-| `spp.get_data(table, filter=None, backend='odata', **kwargs)` | Fetch data from a table with optional filters |
+| `spp.get_glimpse(table, rows=5, backend='odata', normalize_null_dates=None)` | Return the first `rows` records of a table |
+| `spp.get_data(table, filter=None, backend='odata', normalize_null_dates=None, **kwargs)` | Fetch data from a table with optional filters |
 | `spp.plot_voting(votes, ...)` | Plot a National Council seat map for a vote (OData `Voting` data) |
 
-The same methods are available on a `spp.SwissParlClient` instance (without the `backend` parameter, which is passed to the constructor instead).
+The same methods are available on a `spp.SwissParlClient` instance (without the `backend` and `normalize_null_dates` parameters, which are passed to the constructor instead).
 
-`spp.GeverBackend(instance, maximum_records=500, url=None, config=None)` builds a Gever backend instance directly, e.g. to use non-default settings, a custom instance, or the `file()` method to build document download URLs.
+`spp.GeverBackend(instance, maximum_records=500, url=None, config=None, normalize_null_dates=True)` builds a Gever backend instance directly, e.g. to use non-default settings, a custom instance, or the `file()` method to build document download URLs.

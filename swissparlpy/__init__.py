@@ -11,7 +11,7 @@ from .backends import ODataBackend, OpenParlDataBackend, GeverBackend  # noqa
 from .backends import ODataResponse, OpenParlDataResponse  # noqa
 from .backends import escape_odata_string  # noqa
 from pyodata.v2.service import GetEntitySetFilter as Filter  # noqa
-from typing import Callable, Union, Any
+from typing import Callable, Optional, Union, Any
 
 # Import visualization function if matplotlib is available
 try:
@@ -39,9 +39,12 @@ def get_overview(
 
 
 def get_glimpse(
-    table: str, rows: int = 5, backend: BackendName = "odata"
+    table: str,
+    rows: int = 5,
+    backend: BackendName = "odata",
+    normalize_null_dates: Optional[bool] = None,
 ) -> "SwissParlResponse":
-    client = SwissParlClient(backend=backend)
+    client = SwissParlClient(backend=backend, normalize_null_dates=normalize_null_dates)
     return client.get_glimpse(table, rows)
 
 
@@ -49,7 +52,8 @@ def get_data(
     table: str,
     filter: Union[str, Callable, None] = None,
     backend: BackendName = "odata",
+    normalize_null_dates: Optional[bool] = None,
     **kwargs: Any,
 ) -> "SwissParlResponse":
-    client = SwissParlClient(backend=backend)
+    client = SwissParlClient(backend=backend, normalize_null_dates=normalize_null_dates)
     return client.get_data(table, filter, **kwargs)
