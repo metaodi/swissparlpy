@@ -18,6 +18,7 @@ CITY_MANDAT_URL = "https://www.gemeinderat-zuerich.ch/api/behoerdenmandat"
 SD_NS = "http://www.cmiag.ch/cdws/searchDetailResponse"
 
 PLACEHOLDER_MIN = datetime(1753, 1, 1, tzinfo=timezone.utc)
+OPEN_END = datetime(9999, 12, 27, tzinfo=timezone.utc)
 
 
 def add_member_council(metadata, **values):
@@ -25,8 +26,15 @@ def add_member_council(metadata, **values):
     entity = re.search(
         r'<EntityType Name="MemberCouncil".*?</EntityType>', metadata, re.DOTALL
     ).group()
-    columns = re.findall(r'<Property Name="(\w+)"', entity)
-    record = {**dict.fromkeys(columns), "ID": 1, "Language": "DE", **values}
+    # only a nullable column can be null
+    defaults = {"DateTime": "/Date(0)/", "String": "", "Boolean": False}
+    record = {
+        name: defaults.get(edm_type, 1) if 'Nullable="false"' in attributes else None
+        for name, edm_type, attributes in re.findall(
+            r'<Property Name="(\w+)" Type="Edm\.(\w+)"([^>]*)>', entity
+        )
+    }
+    record.update({"ID": 1, "Language": "DE", **values})
     responses.add(
         responses.GET,
         f"{ODATA_URL}/$metadata",
@@ -102,7 +110,6 @@ class TestNullDates:
 class TestODataNullDates:
     @responses.activate
     def test_null_is_none(self, metadata):
-        # pyodata replaces a null by 1753-01-01
         add_member_council(
             metadata, DateLeaving=None, DateJoining="/Date(1701648000000)/"
         )
@@ -123,15 +130,30 @@ class TestODataNullDates:
 
     @responses.activate
     def test_opt_out(self, metadata):
-        add_member_council(metadata, DateLeaving=None)
+        add_member_council(metadata, DateLeaving="/Date(253401868800000)/")
 
         data = spp.get_data("MemberCouncil", normalize_null_dates=False)
-        assert data[0]["DateLeaving"] == PLACEHOLDER_MIN
+        assert data[0]["DateLeaving"] == OPEN_END
         data = spp.get_glimpse("MemberCouncil", normalize_null_dates=False)
-        assert data[0]["DateLeaving"] == PLACEHOLDER_MIN
+        assert data[0]["DateLeaving"] == OPEN_END
         backend = ODataBackend(normalize_null_dates=False)
         data = spp.SwissParlClient(backend=backend).get_data("MemberCouncil")
-        assert data[0]["DateLeaving"] == PLACEHOLDER_MIN
+        assert data[0]["DateLeaving"] == OPEN_END
+
+    @responses.activate
+    @pytest.mark.parametrize("normalize", [True, False])
+    def test_null_of_any_type_is_none(self, metadata, normalize):
+        # pyodata replaces a null with a default value, unless told otherwise
+        add_member_council(metadata, NumberOfChildren=0, Mandates="")
+        data = spp.get_data("MemberCouncil", normalize_null_dates=normalize)
+
+        assert data[0]["DateLeaving"] is None
+        assert data[0]["MilitaryRank"] is None
+        assert data[0]["IdPredecessor"] is None
+        assert data[0]["AdditionalMandate"] is None
+        # real values are kept
+        assert data[0]["NumberOfChildren"] == 0
+        assert data[0]["Mandates"] == ""
 
 
 class TestGeverNullDates:

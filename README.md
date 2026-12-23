@@ -190,7 +190,7 @@ Use `normalize_null_dates=False` to get the original values:
 
 If you create the backend yourself, pass the parameter to its constructor, e.g. `ODataBackend(normalize_null_dates=False)`.
 
-**Note:** Only the returned values are replaced, a filter is still evaluated by the API on the original values. With the OData backend, a `null` of the API is returned as `1753-01-01` if the normalization is turned off, this is the default value of `pyodata`.
+**Note:** Only the returned values are replaced, a filter is still evaluated by the API on the original values.
 
 ### Use together with `pandas`
 

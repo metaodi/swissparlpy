@@ -8,7 +8,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Gever backend: `null_dates` in the config of an instance defines which dates are placeholders (Issue #64)
 
 ### Changed
-- **BC-Break**: OData and Gever backend: placeholder dates are returned as `None` instead of a `datetime`, i.e. every date up to `1753-01-01` or from `2900-01-01` on. This affects e.g. `DateLeaving` of `MemberCouncil`, where pyodata replaces the `null` of the API with `1753-01-01`, or `dauer_end` of `behoerdenmandat`, where the API returns `9999-12-31` (Issue #64)
+- **BC-Break**: OData and Gever backend: placeholder dates are returned as `None` instead of a `datetime`, i.e. every date up to `1753-01-01` or from `2900-01-01` on. This affects e.g. `dauer_end` of `behoerdenmandat`, where the API returns `9999-12-31` (Issue #64)
+- **BC-Break**: OData backend: a `null` of the API is returned as `None` for all types. Before, pyodata replaced it with a default value of the type, e.g. `1753-01-01` for `DateLeaving` of `MemberCouncil`, `0` for a number, `False` for a boolean or an empty string. In a `DataFrame`, an integer column with missing values is therefore a float column (Issue #64)
 
 ## [3.0.0] - 2026-12-23
 ### Changed

@@ -5,6 +5,7 @@ import warnings
 import requests
 import pyodata
 from pprint import pformat
+from pyodata.v2.model import Config
 from .base import BaseBackend, BaseResponse
 from .null_dates import DEFAULT_NULL_DATES, NullDates
 from .. import errors
@@ -35,8 +36,8 @@ class ODataBackend(BaseBackend):
     :param session: requests session to use for all requests
     :param url: URL of the OData service
     :param normalize_null_dates: return None for placeholder dates. The service
-        returns a null for most missing dates, but pyodata replaces it with
-        1753-01-01. Some open-ended dates are a date in the year 9999.
+        returns a null for most missing dates, but some open-ended dates are
+        a date in the year 9999.
     """
 
     def __init__(
@@ -51,7 +52,9 @@ class ODataBackend(BaseBackend):
         self.null_dates = (
             NullDates(DEFAULT_NULL_DATES) if normalize_null_dates else None
         )
-        self.client = pyodata.Client(url, session)
+        # keep a null of the API, by default pyodata replaces it with a default
+        # value of the type, e.g. 1753-01-01, 0 or an empty string
+        self.client = pyodata.Client(url, session, config=Config(retain_null=True))
         self.cache: dict[str, list[str]] = {}
         self._load_overview()
 
