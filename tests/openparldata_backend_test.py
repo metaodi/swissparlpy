@@ -16,7 +16,6 @@ from swissparlpy import errors
 import re
 from typing import cast
 
-
 OPENPARLDATA_URL = "https://api.openparldata.ch/v1"
 OPENPARLDATA_OPENAPI_URL = "https://api.openparldata.ch/openapi.json"
 
