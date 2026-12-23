@@ -1,6 +1,6 @@
 """Client for Swiss parliament API"""
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 __all__ = ["client", "errors", "visualization", "backends"]
 
 from .errors import SwissParlError  # noqa
@@ -9,6 +9,7 @@ from .client import SwissParlResponse  # noqa
 from .client import BackendName  # noqa
 from .backends import ODataBackend, OpenParlDataBackend, GeverBackend  # noqa
 from .backends import ODataResponse, OpenParlDataResponse  # noqa
+from .backends import escape_odata_string  # noqa
 from pyodata.v2.service import GetEntitySetFilter as Filter  # noqa
 from typing import Callable, Union, Any
 

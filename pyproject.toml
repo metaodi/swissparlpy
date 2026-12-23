@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Client for Swiss parliament API"
 dependencies = [
     "requests",
-    "pyodata>=1.11.1",
+    "pyodata>=1.12.1",
     "muzzle",
     "flatten-dict",
 ]

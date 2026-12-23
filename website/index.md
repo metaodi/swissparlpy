@@ -1,5 +1,5 @@
 ---
-title: Python library for the Swiss Parliament API and OpenParlData.ch API
+title: Python library for the Swiss Parliament API, OpenParlData.ch API & Gever Canton and City of Zurich
 layout: home
 nav_order: 1
 ---
@@ -19,7 +19,7 @@ nav_order: 1
 ## Quick Start
 
 {: .note }
-Current release: **2.1.0** – requires Python 3.10 or higher. See the [changelog](https://github.com/metaodi/swissparlpy/blob/main/CHANGELOG.md) for all changes.
+Current release: **2.2.0** – requires Python 3.10 or higher. See the [changelog](https://github.com/metaodi/swissparlpy/blob/main/CHANGELOG.md) for all changes.
 
 ```bash
 pip install swissparlpy
