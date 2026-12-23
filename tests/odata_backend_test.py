@@ -8,7 +8,6 @@ from swissparlpy.backends.odata import ODataResponse
 from swissparlpy.backends.odata import escape_odata_string
 from swissparlpy import errors
 
-
 SERVICE_URL = "https://ws.parlament.ch/odata.svc"
 OPENPARLDATA_URL = "https://api.openparldata.ch/v1"
 OPENPARLDATA_OPENAPI_URL = "https://api.openparldata.ch/openapi.json"
